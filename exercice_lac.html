@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chasse aux fautes ! 🔍</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        h1 {
+            color: #00a8cc;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+        
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            color: white;
+        }
+        
+        .score-item {
+            text-align: center;
+        }
+        
+        .score-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            display: block;
+        }
+        
+        .score-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+        
+        .instructions {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border-left: 4px solid #00a8cc;
+        }
+        
+        .text-container {
+            background: #fafafa;
+            padding: 30px;
+            border-radius: 15px;
+            line-height: 2;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        
+        .text-container p {
+            margin-bottom: 15px;
+        }
+        
+        .word {
+            cursor: pointer;
+            padding: 2px 4px;
+            border-radius: 3px;
+            transition: all 0.3s;
+        }
+        
+        .word:hover {
+            background: #fff3cd;
+        }
+        
+        .error {
+            background: #ffe6e6;
+            border-bottom: 2px solid #ff6b6b;
+            font-weight: 500;
+        }
+        
+        .correct {
+            background: #d4edda;
+            border-bottom: 2px solid #28a745;
+            animation: pulse 0.5s;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            animation: slideDown 0.3s;
+        }
+        
+        @keyframes slideDown {
+            from { transform: translateY(-100px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .modal h2 {
+            color: #00a8cc;
+            margin-bottom: 15px;
+        }
+        
+        .modal input {
+            width: 100%;
+            padding: 12px;
+            font-size: 1.1em;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+        }
+        
+        .modal input:focus {
+            outline: none;
+            border-color: #00a8cc;
+        }
+        
+        .btn {
+            padding: 12px 30px;
+            margin: 5px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .buttons {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .feedback {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+        
+        .feedback.success {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .feedback.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .category-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            margin-left: 5px;
+            font-weight: 600;
+        }
+        
+        .badge-h { background: #ffc107; color: #000; }
+        .badge-a { background: #17a2b8; color: white; }
+        .badge-o { background: #28a745; color: white; }
+        .badge-c { background: #dc3545; color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Chasse aux fautes !</h1>
+        <p class="subtitle">Une journée au bord du lac Léman</p>
+        
+        <div class="score-board">
+            <div class="score-item">
+                <span class="score-number" id="found">0</span>
+                <span class="score-label">Fautes trouvées</span>
+            </div>
+            <div class="score-item">
+                <span class="score-number" id="total">67</span>
+                <span class="score-label">Fautes totales</span>
+            </div>
+            <div class="score-item">
+                <span class="score-number" id="percentage">0%</span>
+                <span class="score-label">Réussite</span>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <strong>📝 Instructions :</strong> Clique sur les mots qui contiennent des fautes, puis propose la correction. Ce texte contient 67 fautes ! Utilise la barre de défilement pour lire tout le texte.
+        </div>
+        
+        <div class="text-container" id="textContainer"></div>
+        
+        <div class="buttons">
+            <button class="btn btn-primary" onclick="showSolution()">🔑 Afficher les solutions</button>
+            <button class="btn btn-secondary" onclick="resetExercise()">🔄 Recommencer</button>
+        </div>
+    </div>
+    
+    <div class="modal" id="correctionModal">
+        <div class="modal-content">
+            <h2>Correction</h2>
+            <p>Mot à corriger : <strong id="wordToCorrect"></strong></p>
+            <input type="text" id="correctionInput" placeholder="Écris la correction ici">
+            <div id="modalFeedback" class="feedback" style="display:none;"></div>
+            <div style="margin-top: 20px;">
+                <button class="btn btn-primary" onclick="checkCorrection()">✓ Valider</button>
+                <button class="btn btn-secondary" onclick="closeModal()">✗ Annuler</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const text = [
+            {content: "Samedi dernier, ma famille et moi nous sommes ", errors: []},
+            {content: "rendu", correct: "rendus", error: true, category: "A", explanation: "Accord : participe passé avec être, 'nous' pluriel"},
+            {content: " au bord du lac Léman pour profiter d'une ", errors: []},
+            {content: "magnifique", correct: "magnifique", error: false},
+            {content: " journée ", errors: []},
+            {content: "ensoleillé", correct: "ensoleillée", error: true, category: "A", explanation: "Accord : 'journée' est féminin"},
+            {content: ". Le ciel était ", errors: []},
+            {content: "bleu", correct: "bleu", error: false},
+            {content: " et ", errors: []},
+            {content: "dégagé", correct: "dégagé", error: false},
+            {content: ", et l'eau du lac ", errors: []},
+            {content: "brillaient", correct: "brillait", error: true, category: "C", explanation: "Conjugaison : sujet 'eau' au singulier"},
+            {content: " sous les ", errors: []},
+            {content: "rayon", correct: "rayons", error: true, category: "A", explanation: "Accord : 'les rayons' au pluriel"},
+            {content: " du soleil. Mes parents ", errors: []},
+            {content: "avait", correct: "avaient", error: true, category: "C", explanation: "Conjugaison : sujet 'parents' au pluriel"},
+            {content: " prévu cette sortie depuis longtemps. Ma petite sœur Emma, qui ", errors: []},
+            {content: "à", correct: "a", error: true, category: "H", explanation: "Homophone : a (verbe avoir)"},
+            {content: " huit ans, était ", errors: []},
+            {content: "particulièrement", correct: "particulièrement", error: false},
+            {content: " ", errors: []},
+            {content: "excité", correct: "excitée", error: true, category: "A", explanation: "Accord : 'Emma' est féminin"},
+            {content: " ", errors: []},
+            {content: "a", correct: "à", error: true, category: "H", explanation: "Homophone : à (préposition)"},
+            {content: " l'idée de faire du pédalo et de se baigner.", errors: []},
+            
+            {content: "\n\nNous sommes ", errors: []},
+            {content: "arrivé", correct: "arrivés", error: true, category: "A", explanation: "Accord : participe passé avec être, 'nous' pluriel"},
+            {content: " vers dix heures du matin ", errors: []},
+            {content: "a", correct: "à", error: true, category: "H", explanation: "Homophone : à (préposition)"},
+            {content: " la plage des Eaux-Vives ", errors: []},
+            {content: "a", correct: "à", error: true, category: "H", explanation: "Homophone : à (préposition)"},
+            {content: " Genève. Il y avait déjà beaucoup de monde. Des ", errors: []},
+            {content: "famille", correct: "familles", error: true, category: "A", explanation: "Accord : 'des familles' au pluriel"},
+            {content: " ", errors: []},
+            {content: "était", correct: "étaient", error: true, category: "C", explanation: "Conjugaison : sujet 'familles' au pluriel"},
+            {content: " ", errors: []},
+            {content: "installé", correct: "installées", error: true, category: "A", explanation: "Accord : 'familles installées' au féminin pluriel"},
+            {content: " sur des ", errors: []},
+            {content: "serviette", correct: "serviettes", error: true, category: "A", explanation: "Accord : 'des serviettes' au pluriel"},
+            {content: " ", errors: []},
+            {content: "coloré", correct: "colorées", error: true, category: "A", explanation: "Accord : 'serviettes colorées' au féminin pluriel"},
+            {content: ", et des enfants ", errors: []},
+            {content: "jouaient", correct: "jouaient", error: false},
+            {content: " dans le sable. Mon père ", errors: []},
+            {content: "à", correct: "a", error: true, category: "H", explanation: "Homophone : a (verbe avoir)"},
+            {content: " ", errors: []},
+            {content: "trouvé", correct: "trouvé", error: false},
+            {content: " un endroit idéal près d'un grand arbre qui nous ", errors: []},
+            {content: "offrait", correct: "offrait", error: false},
+            {content: " un peu d'ombre. Nous avons ", errors: []},
+            {content: "étalé", correct: "étalé", error: false},
+            {content: " nos ", errors: []},
+            {content: "affaire", correct: "affaires", error: true, category: "A", explanation: "Accord : 'nos affaires' au pluriel"},
+            {content: " et ma mère ", errors: []},
+            {content: "à", correct: "a", error: true, category: "H", explanation: "Homophone : a (verbe avoir)"},
+            {content: " sorti le ", errors: []},
+            {content: "pique-nique", correct: "pique-nique", error: false},
+            {content: " du sac. Emma ", errors: []},
+            {content: "voulaient", correct: "voulait", error: true, category: "C", explanation: "Conjugaison : sujet 'Emma' au singulier"},
+            {content: " immédiatement aller se baigner, mais maman lui a demandé d'attendre un peu.", errors: []},
+            
+            {content: "\n\nEn attendant, nous avons ", errors: []},
+            {content: "décider", correct: "décidé", error: true, category: "C", explanation: "Conjugaison : participe passé avec avoir"},
+            {content: " de louer un pédalo pour faire un tour sur le lac. Mon père ", errors: []},
+            {content: "c'est", correct: "s'est", error: true, category: "H", explanation: "Homophone : s'est (verbe être avec se)"},
+            {content: " ", errors: []},
+            {content: "diriger", correct: "dirigé", error: true, category: "C", explanation: "Conjugaison : participe passé avec être"},
+            {content: " vers la ", errors: []},
+            {content: "cabanne", correct: "cabane", error: true, category: "O", explanation: "Orthographe : cabane (avec un seul n)"},
+            {content: " de location. Le monsieur qui ", errors: []},
+            {content: "travaillaient", correct: "travaillait", error: true, category: "C", explanation: "Conjugaison : sujet 'monsieur' au singulier"},
+            {content: " ", errors: []},
+            {content: "la", correct: "là", error: true, category: "H", explanation: "Homophone : là (adverbe de lieu)"},
+            {content: " était très ", errors: []},
+            {content: "simpatique", correct: "sympathique", error: true, category: "O", explanation: "Orthographe : sympathique (avec y et th)"},
+            {content: ". Il nous ", errors: []},
+            {content: "à", correct: "a", error: true, category: "H", explanation: "Homophone : a (verbe avoir)"},
+            {content: " expliqué comment ", errors: []},
+            {content: "utiliser", correct: "utiliser", error: false},
+            {content: " les ", errors: []},
+            {content: "pédale", correct: "pédales", error: true, category: "A", explanation: "Accord : 'les pédales' au pluriel"},
+            {content: " et le gouvernail. Nous avons ", errors: []},
+            {content: "choisit", correct: "choisi", error: true, category: "C", explanation: "Conjugaison : participe passé avec avoir"},
+            {content: " un pédalo en forme de cygne, ce qui ", errors: []},
+            {content: "à", correct: "a", error: true, category: "H", explanation: "Homophone : a (verbe avoir)"},
+            {content: " beaucoup ", errors: []},
+            {content: "plus", correct: "plu", error: true, category: "H", explanation: "Homophone : plu (participe passé de plaire)"},
+            {content: " ", errors: []},
+            {content: "a", correct: "à", error: true, category: "H", explanation: "Homophone : à (préposition)"},
+            {content: " Emma.", errors: []},
+            
+            {content: "\n\nUne fois sur l'eau, nous nous sommes ", errors: []},
+            {content: "mis", correct: "mis", error: false},
+            {content: " ", errors: []},
+            {content: "a", correct: "à", error: true, category: "H", explanation: "Homophone : à (préposition)"},
+            {content: " pédaler doucement. La vue sur les ", errors: []},
+            {content: "montagne", correct: "montagnes", error: true, category: "A", explanation: "Accord : 'les montagnes' au pluriel"},
+            {content: " ", errors: []},
+            {content: "environnante", correct: "environnantes", error: true, category: "A", explanation: "Accord : 'montagnes environnantes' au féminin pluriel"},
+            {content: " était ", errors: []},
+            {content: "à", correct: "à", error: false},
+            {content: " couper le souffle. On ", errors: []},
+            {content: "voyaient", correct: "voyait", error: true, category: "C", explanation: "Conjugaison : sujet 'on' au singulier"},
+            {content: " le Mont-Blanc au loin, avec son sommet ", errors: []},
+            {content: "enneigé", correct: "enneigé", error: false},
+            {content: ". Emma ", errors: []},
+            {content: "était", correct: "était", error: false},
+            {content: " ", errors: []},
+            {content: "emmerveillé", correct: "émerveillée", error: true, category: "A", explanation: "Accord : 'Emma' est féminin"},
+            {content: " et n'arrêtait pas de ", errors: []},
+            {content: "poser", correct: "poser", error: false},
+            {content: " des questions sur les ", errors: []},
+            {content: "bateau", correct: "bateaux", error: true, category: "A", explanation: "Accord : 'les bateaux' au pluriel"},
+            {content: " que nous ", errors: []},
+            {content: "croisions", correct: "croisions", error: false},
+            {content: ". Des ", errors: []},
+            {content: "voilier", correct: "voiliers", error: true, category: "A", explanation: "Accord : 'des voiliers' au pluriel"},
+            {content: " ", errors: []},
+            {content: "élégant", correct: "élégants", error: true, category: "A", explanation: "Accord : 'voiliers élégants' au masculin pluriel"},
+            {content: " ", errors: []},
+            {content: "glissaient", correct: "glissaient", error: false},
+            {content: " sur l'eau, et un bateau ", errors: []},
+            {content: "a", correct: "à", error: true, category: "H", explanation: "Homophone : à (préposition)"},
+            {content: " vapeur de la CGN ", errors: []},
+            {content: "passaient", correct: "passait", error: true, category: "C", explanation: "Conjugaison : sujet 'bateau' au singulier"},
+            {content: " non loin de nous, créant de ", errors: []},
+            {content: "petit", correct: "petites", error: true, category: "A", explanation: "Accord : 'petites vagues' au féminin pluriel"},
+            {content: " vagues qui ", errors: []},
+            {content: "faisait", correct: "faisaient", error: true, category: "C", explanation: "Conjugaison : sujet 'vagues' au pluriel"},
+            {content: " balancer notre pédalo.", errors: []},
+            
+            {content: "\n\nAprès une demi-heure sur l'eau, nous avons ", errors: []},
+            {content: "ramener", correct: "ramené", error: true, category: "C", explanation: "Conjugaison : participe passé avec avoir"},
+            {content: " le pédalo et nous sommes ", errors: []},
+            {content: "aller", correct: "allés", error: true, category: "C", explanation: "Conjugaison : participe passé avec être"},
+            {content: " nous baigner. L'eau était un peu ", errors: []},
+            {content: "fraîche", correct: "fraîche", error: false},
+            {content: " au début, mais on ", errors: []},
+            {content: "c'est", correct: "s'est", error: true, category: "H", explanation: "Homophone : s'est (verbe être avec se)"},
+            {content: " vite ", errors: []},
+            {content: "habitué", correct: "habitués", error: true, category: "A", explanation: "Accord : participe passé avec être, 'on' = nous"},
+            {content: ". Emma ", errors: []},
+            {content: "à", correct: "a", error: true, category: "H", explanation: "Homophone : a (verbe avoir)"},
+            {content: " ", errors: []},
+            {content: "appris", correct: "appris", error: false},
+            {content: " ", errors: []},
+            {content: "a", correct: "à", error: true, category: "H", explanation: "Homophone : à (préposition)"},
+            {content: " nager cet été, et elle était ", errors: []},
+            {content: "fière", correct: "fière", error: false},
+            {content: " de nous ", errors: []},
+            {content: "montré", correct: "montrer", error: true, category: "C", explanation: "Conjugaison : infinitif après 'de'"},
+            {content: " ses ", errors: []},
+            {content: "progrès", correct: "progrès", error: false},
+            {content: ". Elle ", errors: []},
+            {content: "nageaient", correct: "nageait", error: true, category: "C", explanation: "Conjugaison : sujet 'elle' au singulier"},
+            {content: " avec assurance, faisant des ", errors: []},
+            {content: "aller-retour", correct: "allers-retours", error: true, category: "A", explanation: "Accord : 'des allers-retours' au pluriel"},
+            {content: " entre mes parents et moi. Mon père lui ", errors: []},
+            {content: "à", correct: "a", error: true, category: "H", explanation: "Homophone : a (verbe avoir)"},
+            {content: " même ", errors: []},
+            {content: "appris", correct: "appris", error: false},
+            {content: " ", errors: []},
+            {content: "a", correct: "à", error: true, category: "H", explanation: "Homophone : à (préposition)"},
+            {content: " plonger depuis le ponton. Au début, elle ", errors: []},
+            {content: "avait", correct: "avait", error: false},
+            {content: " un peu peur, mais après quelques ", errors: []},
+            {content: "essai", correct: "essais", error: true, category: "A", explanation: "Accord : 'quelques essais' au pluriel"},
+            {content: ", elle y ", errors: []},
+            {content: "arrivaient", correct: "arrivait", error: true, category: "C", explanation: "Conjugaison : sujet 'elle' au singulier"},
+            {content: " parfaitement.", errors: []},
+            
+            {content: "\n\nVers midi, nous sommes ", errors: []},
+            {content: "sorti", correct: "sortis", error: true, category: "A", explanation: "Accord : participe passé avec être, 'nous' pluriel"},
+            {content: " de l'eau pour ", errors: []},
+            {content: "déjeuner", correct: "déjeuner", error: false},
+            {content: ". Ma mère avait préparé un ", errors: []},
+            {content: "délicieu", correct: "délicieux", error: true, category: "O", explanation: "Orthographe : délicieux (avec x)"},
+            {content: " pique-nique : des sandwichs au jambon, des ", errors: []},
+            {content: "tomate", correct: "tomates", error: true, category: "A", explanation: "Accord : 'des tomates' au pluriel"},
+            {content: " ", errors: []},
+            {content: "cerise", correct: "cerises", error: true, category: "A", explanation: "Accord : 'tomates cerises' au pluriel"},
+            {content: ", des ", errors: []},
+            {content: "carotte", correct: "carottes", error: true, category: "A", explanation: "Accord : 'des carottes' au pluriel"},
+            {content: " ", errors: []},
+            {content: "rapé", correct: "râpées", error: true, category: "A", explanation: "Accord : 'carottes râpées' au féminin pluriel"},
+            {content: ", et de la salade de fruits. Emma ", errors: []},
+            {content: "à", correct: "a", error: true, category: "H", explanation: "Homophone : a (verbe avoir)"},
+            {content: " ", errors: []},
+            {content: "dévoré", correct: "dévoré", error: false},
+            {content: " son repas en quelques minutes, tellement elle avait faim après toutes ces ", errors: []},
+            {content: "activité", correct: "activités", error: true, category: "A", explanation: "Accord : 'ces activités' au pluriel"},
+            {content: ". Nous avons ", errors: []},
+            {content: "manger", correct: "mangé", error: true, category: "C", explanation: "Conjugaison : participe passé avec avoir"},
+            {content: " tranquillement ", errors: []},
+            {content: "a", correct: "à", error: true, category: "H", explanation: "Homophone : à (préposition)"},
+            {content: " l'ombre de notre arbre, en ", errors: []},
+            {content: "observant", correct: "observant", error: false},
+            {content: " les ", errors: []},
+            {content: "mouette", correct: "mouettes", error: true, category: "A", explanation: "Accord : 'les mouettes' au pluriel"},
+            {content: " qui ", errors: []},
+            {content: "volaient", correct: "volaient", error: false},
+            {content: " au-dessus de nos têtes dans l'espoir de récupérer quelques ", errors: []},
+            {content: "miette", correct: "miettes", error: true, category: "A", explanation: "Accord : 'quelques miettes' au pluriel"},
+            {content: ".", errors: []},
+            
+            {content: "\n\nL'après-midi, Emma ", errors: []},
+            {content: "à", correct: "a", error: true, category: "H", explanation: "Homophone : a (verbe avoir)"},
+            {content: " voulu construire un château de sable. Mon père et moi ", errors: []},
+            {content: "l'avons", correct: "l'avons", error: false},
+            {content: " ", errors: []},
+            {content: "aider", correct: "aidée", error: true, category: "A", explanation: "Accord : participe passé avec avoir, COD 'l'' (Emma) placé avant"},
+            {content: " ", errors: []},
+            {content: "a", correct: "à", error: true, category: "H", explanation: "Homophone : à (préposition)"},
+            {content: " créer une ", errors: []},
+            {content: "véritable", correct: "véritable", error: false},
+            {content: " forteresse avec des ", errors: []},
+            {content: "tour", correct: "tours", error: true, category: "A", explanation: "Accord : 'des tours' au pluriel"},
+            {content: ", des ", errors: []},
+            {content: "rempart", correct: "remparts", error: true, category: "A", explanation: "Accord : 'des remparts' au pluriel"},
+            {content: " et même un fossé rempli d'eau. Les autres enfants de la plage ", errors: []},
+            {content: "était", correct: "étaient", error: true, category: "C", explanation: "Conjugaison : sujet 'enfants' au pluriel"},
+            {content: " ", errors: []},
+            {content: "impressioner", correct: "impressionnés", error: true, category: "C", explanation: "Conjugaison : participe passé avec être"},
+            {content: " par notre construction. Certains ", errors: []},
+            {content: "c'est", correct: "se sont", error: true, category: "H", explanation: "Homophone : se sont (verbe être avec se)"},
+            {content: " même ", errors: []},
+            {content: "approcher", correct: "approchés", error: true, category: "C", explanation: "Conjugaison : participe passé avec être"},
+            {content: " pour nous ", errors: []},
+            {content: "demandé", correct: "demander", error: true, category: "C", explanation: "Conjugaison : infinitif après 'pour'"},
+            {content: " s'ils ", errors: []},
+            {content: "pouvaient", correct: "pouvaient", error: false},
+            {content: " ", errors: []},
+            {content: "participé", correct: "participer", error: true, category: "C", explanation: "Conjugaison : infinitif après 'pouvaient'"},
+            {content: ". Bien sûr, nous les avons ", errors: []},
+            {content: "acceuilli", correct: "accueillis", error: true, category: "O", explanation: "Orthographe : accueillis (sans e après le c)"},
+            {content: " avec plaisir, et notre petit projet ", errors: []},
+            {content: "c'est", correct: "s'est", error: true, category: "H", explanation: "Homophone : s'est (verbe être avec se)"},
+            {content: " transformé en une ", errors: []},
+            {content: "véritable", correct: "véritable", error: false},
+            {content: " activité ", errors: []},
+            {content: "collective", correct: "collective", error: false},
+            {content: ".", errors: []},
+            
+            {content: "\n\nVers seize heures, les nuages ont commencé ", errors: []},
+            {content: "a", correct: "à", error: true, category: "H", explanation: "Homophone : à (préposition)"},
+            {content: " ", errors: []},
+            {content: "s'accumulé", correct: "s'accumuler", error: true, category: "C", explanation: "Conjugaison : infinitif après 'commencé à'"},
+            {content: " dans le ciel. Mon père ", errors: []},
+            {content: "à", correct: "a", error: true, category: "H", explanation: "Homophone : a (verbe avoir)"},
+            {content: " regardé la météo sur son téléphone et nous ", errors: []},
+            {content: "à", correct: "a", error: true, category: "H", explanation: "Homophone : a (verbe avoir)"},
+            {content: " annoncé qu'il ", errors: []},
+            {content: "allaient", correct: "allait", error: true, category: "C", explanation: "Conjugaison : sujet 'il' au singulier"},
+            {content: " probablement pleuvoir d'ici une heure. Nous avons donc ", errors: []},
+            {content: "décider", correct: "décidé", error: true, category: "C", explanation: "Conjugaison : participe passé avec avoir"},
+            {content: " de ", errors: []},
+            {content: "rangé", correct: "ranger", error: true, category: "C", explanation: "Conjugaison : infinitif après 'de'"},
+            {content: " nos ", errors: []},
+            {content: "affaire", correct: "affaires", error: true, category: "A", explanation: "Accord : 'nos affaires' au pluriel"},
+            {content: ". Emma était un peu ", errors: []},
+            {content: "déçu", correct: "déçue", error: true, category: "A", explanation: "Accord : 'Emma' est féminin"},
+            {content: " de devoir partir, mais nous lui avons promis de revenir bientôt.", errors: []},
+            
+            {content: "\n\nSur le chemin du retour, Emma ", errors: []},
+            {content: "c'est", correct: "s'est", error: true, category: "H", explanation: "Homophone : s'est (verbe être avec se)"},
+            {content: " ", errors: []},
+            {content: "endormi", correct: "endormie", error: true, category: "A", explanation: "Accord : participe passé avec être, 'Emma' féminin"},
+            {content: " dans la voiture, ", errors: []},
+            {content: "épuisé", correct: "épuisée", error: true, category: "A", explanation: "Accord : 'Emma' est féminin"},
+            {content: " par cette journée ", errors: []},
+            {content: "rempli", correct: "remplie", error: true, category: "A", explanation: "Accord : 'journée' est féminin"},
+            {content: " d'aventures. Mes parents et moi ", errors: []},
+            {content: "était", correct: "étions", error: true, category: "C", explanation: "Conjugaison : sujet 'nous' au pluriel"},
+            {content: " également ", errors: []},
+            {content: "fatigué", correct: "fatigués", error: true, category: "A", explanation: "Accord : 'nous' au masculin pluriel (ou mixte)"},
+            {content: " mais heureux. Cette journée au bord du lac nous ", errors: []},
+            {content: "à", correct: "a", error: true, category: "H", explanation: "Homophone : a (verbe avoir)"},
+            {content: " permis de nous ", errors: []},
+            {content: "détendre", correct: "détendre", error: false},
+            {content: " et de profiter de la nature. J'espère que nous pourrons y retourner très bientôt, peut-être même le week-end prochain si le temps reste aussi beau !", errors: []}
+        ];
+
+        let foundErrors = 0;
+        let currentWord = null;
+        let clickedWords = new Set();
+
+        function renderText() {
+            const container = document.getElementById('textContainer');
+            container.innerHTML = '';
+            
+            text.forEach((segment, index) => {
+                if (segment.error) {
+                    const span = document.createElement('span');
+                    span.className = 'word error';
+                    span.textContent = segment.content;
+                    span.onclick = () => openModal(index);
+                    span.id = 'word-' + index;
+                    container.appendChild(span);
+                } else {
+                    container.appendChild(document.createTextNode(segment.content));
+                }
+            });
+        }
+
+        function openModal(index) {
+            currentWord = index;
+            const word = text[index];
+            document.getElementById('wordToCorrect').textContent = word.content;
+            document.getElementById('correctionInput').value = '';
+            document.getElementById('modalFeedback').style.display = 'none';
+            document.getElementById('correctionModal').style.display = 'flex';
+            document.getElementById('correctionInput').focus();
+        }
+
+        function closeModal() {
+            document.getElementById('correctionModal').style.display = 'none';
+            currentWord = null;
+        }
+
+        function checkCorrection() {
+            const input = document.getElementById('correctionInput').value.trim();
+            const word = text[currentWord];
+            const feedback = document.getElementById('modalFeedback');
+            
+            if (input.toLowerCase() === word.correct.toLowerCase()) {
+                feedback.className = 'feedback success';
+                feedback.innerHTML = `✓ Bravo ! <span class="category-badge badge-${word.category.toLowerCase()}">${getCategoryName(word.category)}</span><br>${word.explanation}`;
+                feedback.style.display = 'block';
+                
+                if (!clickedWords.has(currentWord)) {
+                    clickedWords.add(currentWord);
+                    foundErrors++;
+                    updateScore();
+                }
+                
+                setTimeout(() => {
+                    const wordElement = document.getElementById('word-' + currentWord);
+                    wordElement.className = 'word correct';
+                    wordElement.onclick = null;
+                    closeModal();
+                }, 2000);
+            } else {
+                feedback.className = 'feedback error';
+                feedback.innerHTML = `✗ Pas tout à fait... Réessaie !`;
+                feedback.style.display = 'block';
+            }
+        }
+
+        function getCategoryName(code) {
+            const categories = {
+                'H': 'Homophone',
+                'A': 'Accord',
+                'O': 'Orthographe',
+                'C': 'Conjugaison'
+            };
+            return categories[code] || '';
+        }
+
+        function updateScore() {
+            document.getElementById('found').textContent = foundErrors;
+            const percentage = Math.round((foundErrors / 67) * 100);
+            document.getElementById('percentage').textContent = percentage + '%';
+        }
+
+        function showSolution() {
+            text.forEach((segment, index) => {
+                if (segment.error) {
+                    const wordElement = document.getElementById('word-' + index);
+                    if (wordElement) {
+                        wordElement.className = 'word correct';
+                        wordElement.onclick = null;
+                        wordElement.title = `${segment.content} → ${segment.correct}\n${segment.explanation}`;
+                    }
+                    if (!clickedWords.has(index)) {
+                        clickedWords.add(index);
+                    }
+                }
+            });
+            foundErrors = 67;
+            updateScore();
+        }
+
+        function resetExercise() {
+            foundErrors = 0;
+            clickedWords.clear();
+            updateScore();
+            renderText();
+        }
+
+        document.getElementById('correctionInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkCorrection();
+            }
+        });
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('correctionModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        renderText();
+    </script>
+</body>
+</html>
